@@ -1,17 +1,98 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+    <ion-title>Today</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" #messagesContainer>
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
+      <ion-title size="large">Today</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <!-- Today's Stats Card -->
+  <div class="stats-container">
+    <ion-card class="stat-card sales">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="trending-up"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ todayStats().salesCount }}</span>
+          <span class="stat-label">Sold</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="stat-card restock">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="trending-down"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ todayStats().restockCount }}</span>
+          <span class="stat-label">Restocked</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="stat-card transactions">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="cart"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ todayStats().totalTransactions }}</span>
+          <span class="stat-label">Transactions</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Chat Messages -->
+  <div class="chat-section">
+    <div class="section-header">
+      <span>Record Transaction</span>
+    </div>
+    <div class="messages-wrapper">
+      @for (message of chatService.messages(); track message.timestamp) {
+        <div class="message" [class.user]="message.sender === 'user'" [class.bot]="message.sender === 'bot'">
+          <div class="bubble">
+            <p>{{ message.text }}</p>
+            <span class="time">{{ message.timestamp | date:'shortTime' }}</span>
+          </div>
+        </div>
+      }
+
+      @if (chatService.isProcessing()) {
+        <div class="message bot">
+          <div class="bubble typing">
+            <ion-spinner name="dots"></ion-spinner>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-item lines="none" class="input-item">
+      <ion-input
+        [(ngModel)]="messageInput"
+        placeholder="e.g. Ndetengesa 2 mabhodhoro edovi..."
+        (keyup.enter)="sendMessage()"
+        [disabled]="chatService.isProcessing()"
+      ></ion-input>
+      <ion-button
+        slot="end"
+        fill="clear"
+        (click)="sendMessage()"
+        [disabled]="chatService.isProcessing() || !messageInput.trim()"
+      >
+        <ion-icon slot="icon-only" name="send"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-toolbar>
+</ion-footer>

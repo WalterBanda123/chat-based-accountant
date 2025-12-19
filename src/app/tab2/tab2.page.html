@@ -1,17 +1,56 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Tab 2
-    </ion-title>
+    <ion-title>Ledger</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 2</ion-title>
+      <ion-title size="large">Ledger</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 2 page"></app-explore-container>
+  @if (groupedTransactions().length === 0) {
+    <div class="empty-state">
+      <ion-icon name="cart" class="empty-icon"></ion-icon>
+      <p>No transactions yet</p>
+      <p class="hint">Start by recording sales or restocks in the Chat tab</p>
+    </div>
+  } @else {
+    <ion-list>
+      @for (group of groupedTransactions(); track group.date) {
+        <ion-item-group>
+          <ion-item-divider sticky>
+            <ion-label>{{ group.dateLabel }}</ion-label>
+          </ion-item-divider>
+
+          @for (txn of group.transactions; track txn.id) {
+            <ion-item>
+              <ion-icon
+                slot="start"
+                [name]="txn.type === 'sale' ? 'arrow-up' : 'arrow-down'"
+                [color]="txn.type === 'sale' ? 'danger' : 'success'"
+                class="txn-icon"
+              ></ion-icon>
+              <ion-label>
+                <h2>{{ txn.productName }}</h2>
+                <p class="original-msg">{{ txn.originalMessage }}</p>
+              </ion-label>
+              <ion-note slot="end" class="txn-details">
+                <ion-badge [color]="txn.type === 'sale' ? 'danger' : 'success'">
+                  {{ txn.type === 'sale' ? '-' : '+' }}{{ txn.quantity }}
+                </ion-badge>
+                <span class="txn-time">{{ txn.timestamp | date:'shortTime' }}</span>
+              </ion-note>
+            </ion-item>
+          }
+        </ion-item-group>
+      }
+    </ion-list>
+  }
 </ion-content>
