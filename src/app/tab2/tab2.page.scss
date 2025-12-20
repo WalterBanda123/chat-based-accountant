@@ -1,3 +1,18 @@
+// Filter Bar
+.filter-bar {
+  padding: 8px 16px;
+
+  ion-chip {
+    --background: var(--ion-color-primary);
+    --color: var(--ion-color-primary-contrast);
+    margin: 0;
+
+    ion-icon:last-child {
+      margin-left: 4px;
+    }
+  }
+}
+
 // Demo Banner
 .demo-banner {
   display: flex;
@@ -16,58 +31,135 @@
   }
 }
 
-// Transaction List
-.transaction-list {
-  margin-top: 8px;
-}
+// Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+  color: var(--ion-color-medium);
+  text-align: center;
+  padding: 20px;
 
-ion-item-divider {
-  --background: var(--ion-background-color);
-  --color: var(--ion-color-medium);
-  --padding-start: 16px;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  min-height: 40px;
-}
-
-// Transaction Item
-.transaction-item {
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --inner-padding-end: 0;
-
-  ion-label {
-    h2 {
-      font-weight: 600;
-      font-size: 16px;
-      margin-bottom: 4px;
-    }
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.4;
   }
 
-  .txn-message {
-    font-size: 14px;
+  p {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+  }
+}
+
+// Ledger List
+.ledger-list {
+  padding: 8px 16px 24px;
+}
+
+// Day Card
+.day-card {
+  background: var(--ion-card-background, var(--ion-background-color));
+  border-radius: 16px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-light-shade);
+}
+
+// Day Header
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:active {
+    background: var(--ion-color-light);
+  }
+}
+
+.day-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.expand-icon {
+  font-size: 18px;
+  color: var(--ion-color-medium);
+  transition: transform 0.2s;
+}
+
+.day-title {
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  .txn-count {
+    font-size: 13px;
     color: var(--ion-color-medium);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 200px;
+  }
+}
+
+.day-summary {
+  display: flex;
+  gap: 8px;
+}
+
+.summary-badge {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', monospace;
+
+  &.sale {
+    background: rgba(var(--ion-color-danger-rgb), 0.1);
+    color: var(--ion-color-danger);
+  }
+
+  &.restock {
+    background: rgba(var(--ion-color-success-rgb), 0.1);
+    color: var(--ion-color-success);
+  }
+}
+
+// Transactions List
+.transactions-list {
+  border-top: 1px solid var(--ion-color-light-shade);
+}
+
+.transaction-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--ion-color-light);
+
+  &:last-child {
+    border-bottom: none;
   }
 }
 
 // Transaction Indicator
 .txn-indicator {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
+  flex-shrink: 0;
 
   ion-icon {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   &.sale {
@@ -85,16 +177,39 @@ ion-item-divider {
   }
 }
 
+// Transaction Info
+.txn-info {
+  flex: 1;
+  min-width: 0;
+
+  .txn-product {
+    display: block;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--ion-text-color);
+  }
+
+  .txn-message {
+    display: block;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 // Transaction Meta
 .txn-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .txn-quantity {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', monospace;
 
@@ -110,4 +225,13 @@ ion-item-divider {
 .txn-time {
   font-size: 12px;
   color: var(--ion-color-medium);
+}
+
+// Calendar Modal
+ion-modal {
+  --border-radius: 16px 16px 0 0;
+
+  ion-datetime {
+    --background: var(--ion-background-color);
+  }
 }

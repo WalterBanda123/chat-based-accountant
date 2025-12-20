@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ChatMessage, ParsedIntent } from '../models';
 import { AiParserService } from './ai-parser.service';
@@ -8,8 +8,10 @@ import { InventoryService } from './inventory.service';
   providedIn: 'root',
 })
 export class ChatService {
-  private aiParser = inject(AiParserService);
-  private inventory = inject(InventoryService);
+  constructor(
+    private aiParser: AiParserService,
+    private inventory: InventoryService
+  ) {}
 
   messages = signal<ChatMessage[]>([
     {

@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild, ElementRef, AfterViewChecked, OnInit, signal, computed } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewChecked, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import {
@@ -40,9 +40,6 @@ import { Transaction } from '../models';
 export class Tab1Page implements OnInit, AfterViewChecked {
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
-  chatService = inject(ChatService);
-  private inventory = inject(InventoryService);
-
   messageInput = '';
   todayTransactions = signal<Transaction[]>([]);
 
@@ -57,7 +54,10 @@ export class Tab1Page implements OnInit, AfterViewChecked {
     };
   });
 
-  constructor() {
+  constructor(
+    public chatService: ChatService,
+    private inventory: InventoryService
+  ) {
     addIcons({ send });
   }
 

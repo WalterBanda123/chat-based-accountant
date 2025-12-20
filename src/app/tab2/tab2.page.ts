@@ -5,24 +5,41 @@ import {
   IonToolbar,
   IonTitle,
   IonContent,
-  IonList,
-  IonItem,
   IonLabel,
-  IonItemGroup,
-  IonItemDivider,
   IonIcon,
   IonRefresher,
   IonRefresherContent,
+  IonDatetime,
+  IonModal,
+  IonButton,
+  IonButtons,
+  IonChip,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowDown, arrowUp, cart, cube, receiptOutline } from 'ionicons/icons';
+import {
+  arrowDown,
+  arrowUp,
+  chevronDown,
+  chevronForward,
+  calendarOutline,
+  closeCircle,
+  receiptOutline
+} from 'ionicons/icons';
 import { InventoryService } from '../services';
 import { Transaction } from '../models';
 
-interface GroupedTransactions {
+interface DailyLedger {
   date: string;
   dateLabel: string;
+  isExpanded: boolean;
   transactions: Transaction[];
+  summary: {
+    salesCount: number;
+    salesQuantity: number;
+    restockCount: number;
+    restockQuantity: number;
+    totalTransactions: number;
+  };
 }
 
 @Component({
@@ -35,20 +52,23 @@ interface GroupedTransactions {
     IonToolbar,
     IonTitle,
     IonContent,
-    IonList,
-    IonItem,
     IonLabel,
-    IonItemGroup,
-    IonItemDivider,
     IonIcon,
     IonRefresher,
     IonRefresherContent,
+    IonDatetime,
+    IonModal,
+    IonButton,
+    IonButtons,
+    IonChip,
   ],
 })
 export class Tab2Page implements OnInit {
   private inventory = inject(InventoryService);
 
   transactions = signal<Transaction[]>([]);
+  selectedDate = signal<string | null>(null);
+  isCalendarOpen = false;
 
   // Dummy transactions to show when no real data exists
   dummyTransactions: Transaction[] = [
@@ -70,7 +90,7 @@ export class Tab2Page implements OnInit {
       quantity: 2,
       originalMessage: 'sold 2 cooking oil',
       language: 'en',
-      timestamp: new Date(Date.now() - 30 * 60000), // 30 mins ago
+      timestamp: new Date(Date.now() - 30 * 60000),
     },
     {
       id: 'demo-3',
@@ -80,7 +100,7 @@ export class Tab2Page implements OnInit {
       quantity: 20,
       originalMessage: 'restocked 20 bread',
       language: 'en',
-      timestamp: new Date(Date.now() - 2 * 3600000), // 2 hours ago
+      timestamp: new Date(Date.now() - 2 * 3600000),
     },
     {
       id: 'demo-4',
@@ -90,7 +110,7 @@ export class Tab2Page implements OnInit {
       quantity: 5,
       originalMessage: 'ndetengesa 5 sugar',
       language: 'sn',
-      timestamp: new Date(Date.now() - 24 * 3600000), // Yesterday
+      timestamp: new Date(Date.now() - 24 * 3600000),
     },
     {
       id: 'demo-5',
@@ -100,7 +120,7 @@ export class Tab2Page implements OnInit {
       quantity: 12,
       originalMessage: 'restocked 12 oil bottles',
       language: 'en',
-      timestamp: new Date(Date.now() - 24 * 3600000 - 3600000), // Yesterday
+      timestamp: new Date(Date.now() - 24 * 3600000 - 3600000),
     },
     {
       id: 'demo-6',
@@ -110,16 +130,45 @@ export class Tab2Page implements OnInit {
       quantity: 4,
       originalMessage: 'sold 4 dovi',
       language: 'sn',
-      timestamp: new Date(Date.now() - 2 * 24 * 3600000), // 2 days ago
+      timestamp: new Date(Date.now() - 2 * 24 * 3600000),
+    },
+    {
+      id: 'demo-7',
+      type: 'sale',
+      productId: 'p1',
+      productName: 'Bread',
+      quantity: 6,
+      originalMessage: 'sold 6 loaves',
+      language: 'en',
+      timestamp: new Date(Date.now() - 2 * 24 * 3600000 - 3600000),
+    },
+    {
+      id: 'demo-8',
+      type: 'restock',
+      productId: 'p3',
+      productName: 'Sugar',
+      quantity: 25,
+      originalMessage: 'restocked 25 sugar',
+      language: 'en',
+      timestamp: new Date(Date.now() - 3 * 24 * 3600000),
     },
   ];
 
-  groupedTransactions = computed<GroupedTransactions[]>(() => {
+  // Track expanded state for each day
+  expandedDays = signal<Set<string>>(new Set(['today']));
+
+  dailyLedgers = computed<DailyLedger[]>(() => {
     let txns = this.transactions();
+    const filterDate = this.selectedDate();
 
     // Show dummy data if no real transactions
     if (txns.length === 0) {
       txns = this.dummyTransactions;
+    }
+
+    // Filter by selected date if set
+    if (filterDate) {
+      txns = txns.filter(txn => this.formatDateKey(txn.timestamp) === filterDate);
     }
 
     const groups: Map<string, Transaction[]> = new Map();
@@ -132,18 +181,44 @@ export class Tab2Page implements OnInit {
       groups.get(dateKey)!.push(txn);
     });
 
-    return Array.from(groups.entries()).map(([dateKey, txns]) => ({
-      date: dateKey,
-      dateLabel: this.formatDateLabel(new Date(dateKey)),
-      transactions: txns.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
-    }));
+    const expanded = this.expandedDays();
+
+    return Array.from(groups.entries())
+      .sort((a, b) => b[0].localeCompare(a[0])) // Sort by date descending
+      .map(([dateKey, dayTxns]) => {
+        const sortedTxns = dayTxns.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+        const sales = sortedTxns.filter(t => t.type === 'sale');
+        const restocks = sortedTxns.filter(t => t.type === 'restock');
+
+        return {
+          date: dateKey,
+          dateLabel: this.formatDateLabel(new Date(dateKey)),
+          isExpanded: expanded.has(dateKey) || expanded.has(this.getDateAlias(dateKey)),
+          transactions: sortedTxns,
+          summary: {
+            salesCount: sales.length,
+            salesQuantity: sales.reduce((sum, t) => sum + t.quantity, 0),
+            restockCount: restocks.length,
+            restockQuantity: restocks.reduce((sum, t) => sum + t.quantity, 0),
+            totalTransactions: sortedTxns.length,
+          },
+        };
+      });
   });
 
-  // Check if showing dummy data
   isShowingDummy = computed(() => this.transactions().length === 0);
+  hasDateFilter = computed(() => this.selectedDate() !== null);
 
   constructor() {
-    addIcons({ arrowDown, arrowUp, cart, cube, receiptOutline });
+    addIcons({
+      arrowDown,
+      arrowUp,
+      chevronDown,
+      chevronForward,
+      calendarOutline,
+      closeCircle,
+      receiptOutline
+    });
   }
 
   ngOnInit(): void {
@@ -163,8 +238,63 @@ export class Tab2Page implements OnInit {
     }, 500);
   }
 
+  toggleDay(dateKey: string): void {
+    const current = new Set(this.expandedDays());
+    const alias = this.getDateAlias(dateKey);
+
+    if (current.has(dateKey) || current.has(alias)) {
+      current.delete(dateKey);
+      current.delete(alias);
+    } else {
+      current.add(dateKey);
+    }
+    this.expandedDays.set(current);
+  }
+
+  openCalendar(): void {
+    this.isCalendarOpen = true;
+  }
+
+  closeCalendar(): void {
+    this.isCalendarOpen = false;
+  }
+
+  onDateSelected(event: CustomEvent): void {
+    const value = event.detail.value;
+    if (value) {
+      // Extract just the date part (YYYY-MM-DD)
+      const dateStr = value.split('T')[0];
+      this.selectedDate.set(dateStr);
+      // Auto-expand the selected date
+      const expanded = new Set(this.expandedDays());
+      expanded.add(dateStr);
+      this.expandedDays.set(expanded);
+    }
+    this.closeCalendar();
+  }
+
+  clearDateFilter(): void {
+    this.selectedDate.set(null);
+  }
+
+  getFormattedFilterDate(): string {
+    const date = this.selectedDate();
+    if (!date) return '';
+    return new Date(date).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+
   private formatDateKey(date: Date): string {
     return date.toISOString().split('T')[0];
+  }
+
+  private getDateAlias(dateKey: string): string {
+    const today = this.formatDateKey(new Date());
+    if (dateKey === today) return 'today';
+    return dateKey;
   }
 
   private formatDateLabel(date: Date): string {
@@ -180,7 +310,7 @@ export class Tab2Page implements OnInit {
     }
 
     return date.toLocaleDateString('en-US', {
-      weekday: 'long',
+      weekday: 'short',
       month: 'short',
       day: 'numeric',
     });

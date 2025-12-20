@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -19,7 +19,7 @@ import { Query } from 'firebase/firestore';
   providedIn: 'root',
 })
 export class InventoryService {
-  private firestore: Firestore = inject(Firestore);
+  constructor(private firestore: Firestore) {}
 
 
   getProducts(): Observable<Product[]> {
