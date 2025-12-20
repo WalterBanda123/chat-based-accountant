@@ -8,16 +8,14 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonBadge,
   IonItemGroup,
   IonItemDivider,
   IonIcon,
-  IonNote,
   IonRefresher,
   IonRefresherContent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowDown, arrowUp, cart, cube } from 'ionicons/icons';
+import { arrowDown, arrowUp, cart, cube, receiptOutline } from 'ionicons/icons';
 import { InventoryService } from '../services';
 import { Transaction } from '../models';
 
@@ -40,11 +38,9 @@ interface GroupedTransactions {
     IonList,
     IonItem,
     IonLabel,
-    IonBadge,
     IonItemGroup,
     IonItemDivider,
     IonIcon,
-    IonNote,
     IonRefresher,
     IonRefresherContent,
   ],
@@ -54,8 +50,78 @@ export class Tab2Page implements OnInit {
 
   transactions = signal<Transaction[]>([]);
 
+  // Dummy transactions to show when no real data exists
+  dummyTransactions: Transaction[] = [
+    {
+      id: 'demo-1',
+      type: 'sale',
+      productId: 'p1',
+      productName: 'Bread',
+      quantity: 3,
+      originalMessage: 'sold 3 bread',
+      language: 'en',
+      timestamp: new Date(),
+    },
+    {
+      id: 'demo-2',
+      type: 'sale',
+      productId: 'p2',
+      productName: 'Cooking Oil',
+      quantity: 2,
+      originalMessage: 'sold 2 cooking oil',
+      language: 'en',
+      timestamp: new Date(Date.now() - 30 * 60000), // 30 mins ago
+    },
+    {
+      id: 'demo-3',
+      type: 'restock',
+      productId: 'p1',
+      productName: 'Bread',
+      quantity: 20,
+      originalMessage: 'restocked 20 bread',
+      language: 'en',
+      timestamp: new Date(Date.now() - 2 * 3600000), // 2 hours ago
+    },
+    {
+      id: 'demo-4',
+      type: 'sale',
+      productId: 'p3',
+      productName: 'Sugar',
+      quantity: 5,
+      originalMessage: 'ndetengesa 5 sugar',
+      language: 'sn',
+      timestamp: new Date(Date.now() - 24 * 3600000), // Yesterday
+    },
+    {
+      id: 'demo-5',
+      type: 'restock',
+      productId: 'p2',
+      productName: 'Cooking Oil',
+      quantity: 12,
+      originalMessage: 'restocked 12 oil bottles',
+      language: 'en',
+      timestamp: new Date(Date.now() - 24 * 3600000 - 3600000), // Yesterday
+    },
+    {
+      id: 'demo-6',
+      type: 'sale',
+      productId: 'p4',
+      productName: 'Peanut Butter',
+      quantity: 4,
+      originalMessage: 'sold 4 dovi',
+      language: 'sn',
+      timestamp: new Date(Date.now() - 2 * 24 * 3600000), // 2 days ago
+    },
+  ];
+
   groupedTransactions = computed<GroupedTransactions[]>(() => {
-    const txns = this.transactions();
+    let txns = this.transactions();
+
+    // Show dummy data if no real transactions
+    if (txns.length === 0) {
+      txns = this.dummyTransactions;
+    }
+
     const groups: Map<string, Transaction[]> = new Map();
 
     txns.forEach((txn) => {
@@ -73,8 +139,11 @@ export class Tab2Page implements OnInit {
     }));
   });
 
+  // Check if showing dummy data
+  isShowingDummy = computed(() => this.transactions().length === 0);
+
   constructor() {
-    addIcons({ arrowDown, arrowUp, cart, cube });
+    addIcons({ arrowDown, arrowUp, cart, cube, receiptOutline });
   }
 
   ngOnInit(): void {
@@ -112,8 +181,7 @@ export class Tab2Page implements OnInit {
 
     return date.toLocaleDateString('en-US', {
       weekday: 'long',
-      year: 'numeric',
-      month: 'long',
+      month: 'short',
       day: 'numeric',
     });
   }

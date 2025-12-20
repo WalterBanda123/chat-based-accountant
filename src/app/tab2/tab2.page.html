@@ -1,6 +1,6 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Ledger</ion-title>
+    <ion-title>Reports</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -11,46 +11,44 @@
 
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Ledger</ion-title>
+      <ion-title size="large">Reports</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  @if (groupedTransactions().length === 0) {
-    <div class="empty-state">
-      <ion-icon name="cart" class="empty-icon"></ion-icon>
-      <p>No transactions yet</p>
-      <p class="hint">Start by recording sales or restocks in the Chat tab</p>
+  <!-- Demo Banner -->
+  @if (isShowingDummy()) {
+    <div class="demo-banner">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <span>Sample data - Start recording transactions to see your reports</span>
     </div>
-  } @else {
-    <ion-list>
-      @for (group of groupedTransactions(); track group.date) {
-        <ion-item-group>
-          <ion-item-divider sticky>
-            <ion-label>{{ group.dateLabel }}</ion-label>
-          </ion-item-divider>
-
-          @for (txn of group.transactions; track txn.id) {
-            <ion-item>
-              <ion-icon
-                slot="start"
-                [name]="txn.type === 'sale' ? 'arrow-up' : 'arrow-down'"
-                [color]="txn.type === 'sale' ? 'danger' : 'success'"
-                class="txn-icon"
-              ></ion-icon>
-              <ion-label>
-                <h2>{{ txn.productName }}</h2>
-                <p class="original-msg">{{ txn.originalMessage }}</p>
-              </ion-label>
-              <ion-note slot="end" class="txn-details">
-                <ion-badge [color]="txn.type === 'sale' ? 'danger' : 'success'">
-                  {{ txn.type === 'sale' ? '-' : '+' }}{{ txn.quantity }}
-                </ion-badge>
-                <span class="txn-time">{{ txn.timestamp | date:'shortTime' }}</span>
-              </ion-note>
-            </ion-item>
-          }
-        </ion-item-group>
-      }
-    </ion-list>
   }
+
+  <!-- Transaction List -->
+  <ion-list class="transaction-list">
+    @for (group of groupedTransactions(); track group.date) {
+      <ion-item-group>
+        <ion-item-divider sticky>
+          <ion-label>{{ group.dateLabel }}</ion-label>
+        </ion-item-divider>
+
+        @for (txn of group.transactions; track txn.id) {
+          <ion-item class="transaction-item" lines="full">
+            <div class="txn-indicator" [class.sale]="txn.type === 'sale'" [class.restock]="txn.type === 'restock'" slot="start">
+              <ion-icon [name]="txn.type === 'sale' ? 'arrow-up' : 'arrow-down'"></ion-icon>
+            </div>
+            <ion-label>
+              <h2>{{ txn.productName }}</h2>
+              <p class="txn-message">{{ txn.originalMessage }}</p>
+            </ion-label>
+            <div slot="end" class="txn-meta">
+              <span class="txn-quantity" [class.sale]="txn.type === 'sale'" [class.restock]="txn.type === 'restock'">
+                {{ txn.type === 'sale' ? '-' : '+' }}{{ txn.quantity }}
+              </span>
+              <span class="txn-time">{{ txn.timestamp | date:'shortTime' }}</span>
+            </div>
+          </ion-item>
+        }
+      </ion-item-group>
+    }
+  </ion-list>
 </ion-content>

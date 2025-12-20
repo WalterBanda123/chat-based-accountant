@@ -1,6 +1,6 @@
 import { Component, inject, ViewChild, ElementRef, AfterViewChecked, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DatePipe, CurrencyPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
   IonHeader,
   IonToolbar,
@@ -12,11 +12,9 @@ import {
   IonButton,
   IonIcon,
   IonSpinner,
-  IonCard,
-  IonCardContent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { send, trendingUp, trendingDown, cart } from 'ionicons/icons';
+import { send } from 'ionicons/icons';
 import { ChatService, InventoryService } from '../services';
 import { Transaction } from '../models';
 
@@ -27,7 +25,6 @@ import { Transaction } from '../models';
   imports: [
     FormsModule,
     DatePipe,
-    CurrencyPipe,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -38,8 +35,6 @@ import { Transaction } from '../models';
     IonButton,
     IonIcon,
     IonSpinner,
-    IonCard,
-    IonCardContent,
   ],
 })
 export class Tab1Page implements OnInit, AfterViewChecked {
@@ -63,7 +58,7 @@ export class Tab1Page implements OnInit, AfterViewChecked {
   });
 
   constructor() {
-    addIcons({ send, trendingUp, trendingDown, cart });
+    addIcons({ send });
   }
 
   ngOnInit(): void {

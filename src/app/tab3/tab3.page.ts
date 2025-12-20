@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonHeader,
@@ -19,12 +19,9 @@ import {
   IonButtons,
   IonButton,
   IonInput,
-  IonItemGroup,
-  IonItemDivider,
-  ModalController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { cube, alertCircle, add, close } from 'ionicons/icons';
+import { cube, alertCircle, add, close, storefrontOutline } from 'ionicons/icons';
 import { InventoryService } from '../services';
 import { Product } from '../models';
 
@@ -52,8 +49,6 @@ import { Product } from '../models';
     IonButtons,
     IonButton,
     IonInput,
-    IonItemGroup,
-    IonItemDivider,
   ],
 })
 export class Tab3Page implements OnInit {
@@ -62,6 +57,67 @@ export class Tab3Page implements OnInit {
   products = signal<Product[]>([]);
   filteredProducts = signal<Product[]>([]);
   searchTerm = '';
+
+  // Dummy products to show when no real data exists
+  dummyProducts: Product[] = [
+    {
+      id: 'demo-1',
+      name: 'Bread',
+      quantity: 24,
+      unit: 'loaves',
+      aliases: ['chingwa', 'isinkwa'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: 'demo-2',
+      name: 'Cooking Oil',
+      quantity: 8,
+      unit: 'bottles',
+      aliases: ['mafuta', 'amafutha'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: 'demo-3',
+      name: 'Sugar',
+      quantity: 3,
+      unit: 'kg',
+      aliases: ['shuga', 'tswigiri'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: 'demo-4',
+      name: 'Peanut Butter',
+      quantity: 0,
+      unit: 'jars',
+      aliases: ['dovi', 'ipinati bhata'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: 'demo-5',
+      name: 'Rice',
+      quantity: 15,
+      unit: 'kg',
+      aliases: ['mupunga', 'ilayisi'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: 'demo-6',
+      name: 'Eggs',
+      quantity: 2,
+      unit: 'trays',
+      aliases: ['mazai', 'amaqanda'],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  ];
+
+  // Check if showing dummy data
+  isShowingDummy = computed(() => this.products().length === 0);
 
   // Add product modal
   isModalOpen = false;
@@ -74,7 +130,7 @@ export class Tab3Page implements OnInit {
   isSaving = false;
 
   constructor() {
-    addIcons({ cube, alertCircle, add, close });
+    addIcons({ cube, alertCircle, add, close, storefrontOutline });
   }
 
   ngOnInit(): void {
@@ -102,12 +158,14 @@ export class Tab3Page implements OnInit {
 
   private filterProducts(): void {
     const term = this.searchTerm;
+    let productsToFilter = this.products().length > 0 ? this.products() : this.dummyProducts;
+
     if (!term) {
-      this.filteredProducts.set(this.products());
+      this.filteredProducts.set(productsToFilter);
       return;
     }
     this.filteredProducts.set(
-      this.products().filter(
+      productsToFilter.filter(
         (p) =>
           p.name.toLowerCase().includes(term) ||
           p.aliases.some((a) => a.toLowerCase().includes(term))

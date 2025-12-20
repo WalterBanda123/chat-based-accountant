@@ -21,35 +21,36 @@
     [debounce]="250"
   ></ion-searchbar>
 
-  @if (filteredProducts().length === 0 && products().length === 0) {
-    <div class="empty-state">
-      <ion-icon name="cube" class="empty-icon"></ion-icon>
-      <p>No products yet</p>
-      <p class="hint">Tap + to add your first product</p>
+  <!-- Demo Banner -->
+  @if (isShowingDummy()) {
+    <div class="demo-banner">
+      <ion-icon name="storefront-outline"></ion-icon>
+      <span>Sample inventory - Add your products to get started</span>
     </div>
-  } @else if (filteredProducts().length === 0) {
+  }
+
+  @if (filteredProducts().length === 0 && products().length > 0) {
     <div class="empty-state">
       <p>No products match "{{ searchTerm }}"</p>
     </div>
   } @else {
-    <ion-list>
+    <ion-list class="product-list">
       @for (product of filteredProducts(); track product.id) {
-        <ion-item>
-          <ion-icon
-            slot="start"
-            name="cube"
-            [color]="getStockStatus(product.quantity)"
-            class="product-icon"
-          ></ion-icon>
+        <ion-item class="product-item" lines="full">
+          <div class="product-icon-wrapper" [class]="getStockStatus(product.quantity)" slot="start">
+            <ion-icon name="cube"></ion-icon>
+          </div>
           <ion-label>
             <h2>{{ product.name }}</h2>
             @if (product.aliases.length > 0) {
-              <p class="aliases">{{ product.aliases.join(', ') }}</p>
+              <p class="aliases">{{ product.aliases.join(' · ') }}</p>
             }
           </ion-label>
           <div slot="end" class="stock-info">
-            <span class="quantity">{{ product.quantity }}</span>
-            <span class="unit">{{ product.unit }}</span>
+            <div class="quantity-row">
+              <span class="quantity">{{ product.quantity }}</span>
+              <span class="unit">{{ product.unit }}</span>
+            </div>
             <ion-badge [color]="getStockStatus(product.quantity)" class="status-badge">
               {{ getStockLabel(product.quantity) }}
             </ion-badge>
@@ -91,7 +92,7 @@
     </ion-header>
 
     <ion-content class="ion-padding">
-      <ion-list>
+      <ion-list class="form-list">
         <ion-item>
           <ion-input
             label="Product Name"
@@ -133,7 +134,7 @@
       </ion-list>
 
       <p class="hint-text">
-        Aliases help the AI recognize your product in different languages.
+        Aliases help recognize your product in different languages.
         For example: "dovi" for peanut butter in Shona.
       </p>
     </ion-content>
